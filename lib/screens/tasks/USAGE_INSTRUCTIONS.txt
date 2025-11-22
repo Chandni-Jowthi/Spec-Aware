@@ -1,0 +1,194 @@
+═══════════════════════════════════════════════════════════════════════════════
+  DAILY ROUTINE SCREEN - USAGE INSTRUCTIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+📁 FILE LOCATION:
+   lib/screens/tasks/daily_routine_complete.dart
+
+🎯 FEATURES IMPLEMENTED:
+
+✅ Task Management
+   - Organized by Morning/Afternoon/Night sections
+   - Checkbox toggle with instant Firestore sync
+   - Individual task icons
+   - Mark all tasks in a section as done
+
+✅ Progress Tracking
+   - Real-time progress bar showing X of Y done
+   - Percentage complete display
+   - Visual feedback for completed tasks
+
+✅ Save Progress
+   - Creates snapshot in tasks/{uid}/snapshots/{snapshotId}
+   - Stores: timestamp, total, doneCount, percent, items array
+
+✅ Export to PDF
+   - Generates formatted PDF with:
+     • Date and time stamp
+     • Summary statistics
+     • Tasks grouped by section with checkmarks
+   - Uploads to Firebase Storage: exports/{uid}/{timestamp}.pdf
+   - Saves PDF URL in snapshot document
+
+✅ Additional Features
+   - View past exports with timestamps
+   - Offline-friendly with error handling
+   - Batch operations for performance
+   - Auto-seed default tasks for new users
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📋 HOW TO USE IN YOUR APP:
+
+1. IMPORT THE SCREEN:
+   
+   import 'package:specaware/screens/tasks/daily_routine_complete.dart';
+
+2. NAVIGATE TO IT:
+
+   Navigator.push(
+     context,
+     MaterialPageRoute(
+       builder: (context) => DailyRoutineScreen(
+         userId: 'your-authenticated-user-id',
+       ),
+     ),
+   );
+
+3. OR UPDATE YOUR EXISTING ROUTE:
+
+   In app_routes.dart:
+   
+   case AppRoutes.tasks:
+     return MaterialPageRoute(
+       builder: (context) => DailyRoutineScreen(
+         userId: authProvider.user!.uid,
+       ),
+     );
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔥 FIRESTORE STRUCTURE:
+
+tasks/{uid}/items/{id}
+  ├── id: string
+  ├── title: string
+  ├── section: "morning" | "afternoon" | "night"
+  ├── icon: string
+  ├── done: boolean
+  └── timestamp: serverTimestamp
+
+tasks/{uid}/snapshots/{snapshotId}
+  ├── timestamp: serverTimestamp
+  ├── total: number
+  ├── doneCount: number
+  ├── percent: number
+  ├── items: array of task objects
+  └── pdfUrl: string (nullable)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🛡️ FIREBASE SECURITY RULES (Already configured):
+
+match /tasks/{userId} {
+  match /items/{itemId} {
+    allow read, write: if request.auth.uid == userId;
+  }
+  match /snapshots/{snapshotId} {
+    allow read, write: if request.auth.uid == userId;
+  }
+}
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📦 REQUIRED PACKAGES (Already installed):
+
+✓ cloud_firestore: ^5.6.12
+✓ firebase_storage: ^12.4.10
+✓ firebase_auth: ^5.7.0
+✓ intl: ^0.19.0
+✓ pdf: ^3.11.1
+✓ printing: ^5.13.3
+✓ path_provider: ^2.1.4
+✓ provider: ^6.1.2
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🎨 DEFAULT TASKS (Auto-seeded):
+
+MORNING:
+  ☐ Wake up and get dressed
+  ☐ Brush teeth
+  ☐ Eat breakfast
+
+AFTERNOON:
+  ☐ Lunch time
+  ☐ Play or activity time
+  ☐ Snack time
+
+NIGHT:
+  ☐ Dinner time
+  ☐ Bath time
+  ☐ Brush teeth before bed
+  ☐ Bedtime story
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 TESTING THE SCREEN:
+
+1. Make sure Firebase is initialized in main.dart
+2. Make sure user is authenticated
+3. Navigate to the screen with a valid userId
+4. Toggle tasks - see instant UI update
+5. Click "Save Progress" - check Firestore console
+6. Click "Export PDF" - confirm dialog, wait for upload
+7. Click history icon to see past exports
+8. Click on a past export to see PDF URL
+
+═══════════════════════════════════════════════════════════════════════════════
+
+⚡ PERFORMANCE NOTES:
+
+- Uses batch writes when marking all tasks done
+- Optimistic UI updates for instant feedback
+- Firestore writes happen in background
+- Local state management for responsiveness
+- Error handling with automatic rollback
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🔧 CUSTOMIZATION:
+
+To add more default tasks, edit _seedDefaultTasks() method:
+
+  TaskItem(
+    id: 'unique_id',
+    title: 'Your task title',
+    section: 'morning', // or 'afternoon', 'night'
+    icon: 'icon_name', // Flutter Icons name
+    done: false,
+  ),
+
+To change section colors, edit _SectionWidget in build method.
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✨ EXAMPLE USAGE:
+
+// In your navigation code:
+final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+if (authProvider.user != null) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => DailyRoutineScreen(
+        userId: authProvider.user!.uid,
+      ),
+    ),
+  );
+}
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Done! Your complete Daily Routine screen is ready to use. 🎉
